@@ -2,9 +2,9 @@
 
 ## 1. Architecture Overview
 
-- **Unified Vercel Project:**
-  - **Static Frontend (`frontend/dist`):** React 18 + Vite SPA served via Vercel Edge CDN.
-  - **Serverless Backend (`api/index.py`):** FastAPI ASGI mounted at `/api/*` and `/health`, using SQLAlchemy `NullPool` + `prepare_threshold=None` over Neon's `-pooler` endpoint.
+- **Unified Vercel Multi-Service Project (`vercel.json` `services`):**
+  - **`frontend` (`frontend/`, Vite):** React 18 + Vite SPA served via Vercel Edge CDN with SPA fallback rewrites.
+  - **`backend` (`backend/`, FastAPI):** FastAPI ASGI (`app/main.py`) routed at `/api/*` and `/health`, using SQLAlchemy `NullPool` + `prepare_threshold=None` over Neon's `-pooler` endpoint.
   - **Database:** Neon PostgreSQL 18 (`neondb`, 38 tables) with TLS (`sslmode=require`).
   - **Notifications:** Database-backed (`notifications` table) with 15-second active-tab polling and automatic alert toasts (replacing persistent WebSockets in serverless mode).
 
@@ -27,10 +27,10 @@
 1. Sign in to [vercel.com](https://vercel.com) and click **Add New → Project**.
 2. Import your GitHub repository.
 3. Keep **Root Directory** as `.` (repository root).
-4. Vercel automatically reads [vercel.json](file:///D:/SuperMarket_inventory/vercel.json):
-   - **Build Command:** `npm --prefix frontend ci && npm --prefix frontend run build`
-   - **Output Directory:** `frontend/dist`
-   - **Serverless Function:** `api/index.py` (Python `3.12` via `.python-version` and `requirements.txt`, `maxDuration: 30s`)
+4. Vercel automatically reads [vercel.json](file:///D:/SuperMarket_inventory/vercel.json) in **Multi-Service** mode:
+   - **`frontend` service (`frontend/`):** Vite framework preset with SPA rewrites to `/index.html`
+   - **`backend` service (`backend/`):** FastAPI framework preset (`app/main.py`, Python `3.12` via [backend/.python-version](file:///D:/SuperMarket_inventory/backend/.python-version) and [backend/pyproject.toml](file:///D:/SuperMarket_inventory/backend/pyproject.toml))
+   - **Routing:** `/api/(.*)` and `/health` → `backend`; all other routes → `frontend`
 
 ### Step 3 — Configure Required Environment Variables in Vercel
 In **Project Settings → Environment Variables** (apply to **Production** and **Preview**), add:
